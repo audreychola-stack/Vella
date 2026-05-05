@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalkBoard – My Voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e8f4fd;
+    --sun: #FFD166;
+    --coral: #EF767A;
+    --mint: #06D6A0;
+    --lavender: #B388FF;
+    --blue: #4FC3F7;
+    --orange: #FF9F43;
+    --green: #26de81;
+    --pink: #fd79a8;
+    --white: #ffffff;
+    --text: #2d3436;
+    --shadow: 0 6px 20px rgba(0,0,0,0.12);
+    --radius: 22px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sky);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,209,102,0.2) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(6,214,160,0.15) 0%, transparent 50%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    background: white;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--coral);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo span { font-size: 1.8rem; }
+
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn-clear {
+    background: #ffecee;
+    color: var(--coral);
+    border: 2px solid var(--coral);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear:hover { background: var(--coral); color: white; transform: scale(1.05); }
+
+  .btn-speak {
+    background: linear-gradient(135deg, var(--mint), #00b09b);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(6,214,160,0.4);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-speak:hover { transform: scale(1.06); box-shadow: 0 6px 20px rgba(6,214,160,0.5); }
+  .btn-speak:active { transform: scale(0.97); }
+
+  /* ---- SENTENCE BAR ---- */
+  #sentence-bar {
+    background: white;
+    margin: 16px 20px;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    min-height: 72px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    box-shadow: var(--shadow);
+    border: 3px dashed #d0e8ff;
+    transition: border-color 0.3s;
+  }
+  #sentence-bar:not(:empty) { border-style: solid; border-color: var(--blue); }
+
+  .sentence-placeholder {
+    color: #b2c3d4;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  .word-chip {
+    background: linear-gradient(135deg, #e8f4fd, #d0e8ff);
+    color: var(--text);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    border: 2px solid #b8d9f0;
+    transition: all 0.15s;
+  }
+  .word-chip:hover { background: #ffecee; border-color: var(--coral); }
+  .word-chip .chip-emoji { font-size: 1.2rem; }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* ---- CATEGORIES ---- */
+  .categories {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+
+  .cat-btn {
+    background: white;
+    border: 3px solid transparent;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cat-btn.active, .cat-btn:hover { transform: translateY(-2px); }
+  .cat-btn[data-cat="feelings"].active { background: #fff0f0; border-color: var(--coral); color: var(--coral); }
+  .cat-btn[data-cat="needs"].active { background: #fff8e7; border-color: var(--orange); color: var(--orange); }
+  .cat-btn[data-cat="actions"].active { background: #e8fff6; border-color: var(--mint); color: #00a884; }
+  .cat-btn[data-cat="people"].active { background: #f0ebff; border-color: var(--lavender); color: #7c4dff; }
+  .cat-btn[data-cat="places"].active { background: #e8f7ff; border-color: var(--blue); color: #0288d1; }
+  .cat-btn[data-cat="food"].active { background: #fff5e8; border-color: #ff7043; color: #ff7043; }
+  .cat-btn[data-cat="social"].active { background: #fce4ec; border-color: var(--pink); color: #e91e63; }
+  .cat-btn[data-cat="all"].active { background: #f3e5f5; border-color: #ab47bc; color: #ab47bc; }
+
+  /* ---- CARDS GRID ---- */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    padding: 0 20px 30px;
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    border: 3px solid transparent;
+    transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    border-radius: 4px 4px 0 0;
+  }
+  .card[data-cat="feelings"]::before { background: var(--coral); }
+  .card[data-cat="needs"]::before { background: var(--orange); }
+  .card[data-cat="actions"]::before { background: var(--mint); }
+  .card[data-cat="people"]::before { background: var(--lavender); }
+  .card[data-cat="places"]::before { background: var(--blue); }
+  .card[data-cat="food"]::before { background: #ff7043; }
+  .card[data-cat="social"]::before { background: var(--pink); }
+
+  .card:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .card:active { transform: scale(0.95); }
+  .card.pressed { animation: cardBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  @keyframes cardBounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  .card[data-cat="feelings"]:hover { border-color: var(--coral); }
+  .card[data-cat="needs"]:hover { border-color: var(--orange); }
+  .card[data-cat="actions"]:hover { border-color: var(--mint); }
+  .card[data-cat="people"]:hover { border-color: var(--lavender); }
+  .card[data-cat="places"]:hover { border-color: var(--blue); }
+  .card[data-cat="food"]:hover { border-color: #ff7043; }
+  .card[data-cat="social"]:hover { border-color: var(--pink); }
+
+  .card-emoji {
+    font-size: 3.2rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+
+  .card-label {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* ---- SPEAKING OVERLAY ---- */
+  #speak-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.95);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    backdrop-filter: blur(8px);
+  }
+  #speak-overlay.active { display: flex; }
+  .speak-bubble {
+    background: linear-gradient(135deg, var(--blue), #3949ab);
+    color: white;
+    border-radius: 30px;
+    padding: 30px 50px;
+    font-size: 2.2rem;
+    font-weight: 900;
+    text-align: center;
+    max-width: 80vw;
+    box-shadow: 0 20px 60px rgba(63,81,181,0.3);
+    animation: speakPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes speakPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .sound-waves {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 50px;
+  }
+  .wave-bar {
+    width: 10px;
+    background: linear-gradient(to top, var(--mint), #00e5ff);
+    border-radius: 5px;
+    animation: wave 0.8s ease-in-out infinite alternate;
+  }
+  .wave-bar:nth-child(1) { animation-delay: 0s; height: 20px; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; height: 35px; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; height: 50px; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s; height: 35px; }
+  .wave-bar:nth-child(5) { animation-delay: 0.4s; height: 20px; }
+  @keyframes wave {
+    from { transform: scaleY(0.4); }
+    to { transform: scaleY(1); }
+  }
+
+  /* ---- EMPTY STATE ---- */
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #b2c3d4;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .empty-state .empty-emoji { font-size: 4rem; display: block; margin-bottom: 12px; }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 500px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 12px 20px; }
+    .card { padding: 14px 8px 12px; }
+    .card-emoji { font-size: 2.4rem; }
+    .card-label { font-size: 0.85rem; }
+    .logo { font-size: 1.5rem; }
+    .btn-speak { padding: 8px 18px; font-size: 0.95rem; }
+    header { padding: 10px 14px; }
+    #sentence-bar { margin: 10px 12px; }
+    .speak-bubble { font-size: 1.5rem; padding: 20px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><span>💬</span> TalkBoard</div>
+  <div class="header-actions">
+    <button class="btn-clear" onclick="clearSentence()">✕ Clear</button>
+    <button class="btn-speak" onclick="speakSentence()">🔊 Speak!</button>
+  </div>
+</header>
+
+<!-- SENTENCE BAR -->
+<div id="sentence-bar">
+  <span class="sentence-placeholder" id="placeholder">Tap cards below to build your message…</span>
+</div>
+
+<!-- CATEGORIES -->
+<div class="categories" id="categories"></div>
+
+<!-- CARDS GRID -->
+<div class="cards-grid" id="cards-grid"></div>
+
+<!-- SPEAKING OVERLAY -->
+<div id="speak-overlay" onclick="closeSpeakOverlay()">
+  <div class="sound-waves">
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+  </div>
+  <div class="speak-bubble" id="speak-text"></div>
+  <div style="color:#94a3b8; font-weight:700; font-size:1rem; margin-top:10px;">Tap anywhere to close</div>
+</div>
+
+<script>
+const DATA = {
+  feelings: [
+    { emoji: "😊", label: "Happy" },
+    { emoji: "😢", label: "Sad" },
+    { emoji: "😡", label: "Angry" },
+    { emoji: "😨", label: "Scared" },
+    { emoji: "😴", label: "Tired" },
+    { emoji: "🤒", label: "Sick" },
+    { emoji: "😍", label: "Love" },
+    { emoji: "😕", label: "Confused" },
+    { emoji: "🥳", label: "Excited" },
+    { emoji: "😤", label: "Frustrated" },
+    { emoji: "😌", label: "Calm" },
+    { emoji: "🤩", label: "Wow!" },
+  ],
+  needs: [
+    { emoji: "🥤", label: "Drink" },
+    { emoji: "🍽️", label: "Eat" },
+    { emoji: "🚽", label: "Bathroom" },
+    { emoji: "😴", label: "Sleep" },
+    { emoji: "🤗", label: "Hug" },
+    { emoji: "🎮", label: "Play" },
+    { emoji: "📖", label: "Read" },
+    { emoji: "🔇", label: "Quiet" },
+    { emoji: "💊", label: "Medicine" },
+    { emoji: "🩹", label: "Hurt" },
+    { emoji: "🧸", label: "Toy" },
+    { emoji: "🎵", label: "Music" },
+  ],
+  actions: [
+    { emoji: "✋", label: "Stop" },
+    { emoji: "👍", label: "Yes" },
+    { emoji: "👎", label: "No" },
+    { emoji: "🙏", label: "Please" },
+    { emoji: "🙌", label: "Thank you" },
+    { emoji: "👋", label: "Hello" },
+    { emoji: "🏃", label: "Go" },
+    { emoji: "🛑", label: "Wait" },
+    { emoji: "❓", label: "Help" },
+    { emoji: "👀", label: "Look" },
+    { emoji: "👂", label: "Listen" },
+    { emoji: "🤝", label: "Together" },
+  ],
+  people: [
+    { emoji: "👩", label: "Mum" },
+    { emoji: "👨", label: "Dad" },
+    { emoji: "👦", label: "Me" },
+    { emoji: "👧", label: "Friend" },
+    { emoji: "👩‍🏫", label: "Teacher" },
+    { emoji: "👨‍⚕️", label: "Doctor" },
+    { emoji: "🧒", label: "Brother" },
+    { emoji: "👵", label: "Grandma" },
+    { emoji: "👴", label: "Grandpa" },
+    { emoji: "🐕", label: "Dog" },
+    { emoji: "🐈", label: "Cat" },
+    { emoji: "👨‍🍳", label: "Helper" },
+  ],
+  places: [
+    { emoji: "🏠", label: "Home" },
+    { emoji: "🏫", label: "School" },
+    { emoji: "🛒", label: "Shop" },
+    { emoji: "🏥", label: "Hospital" },
+    { emoji: "🌳", label: "Park" },
+    { emoji: "🚗", label: "Car" },
+    { emoji: "🛁", label: "Bathroom" },
+    { emoji: "🛏️", label: "Bedroom" },
+    { emoji: "🍽️", label: "Kitchen" },
+    { emoji: "🎡", label: "Playground" },
+    { emoji: "📚", label: "Library" },
+    { emoji: "🌊", label: "Beach" },
+  ],
+  food: [
+    { emoji: "🍕", label: "Pizza" },
+    { emoji: "🍎", label: "Apple" },
+    { emoji: "🍌", label: "Banana" },
+    { emoji: "🥛", label: "Milk" },
+    { emoji: "🍪", label: "Cookie" },
+    { emoji: "🧀", label: "Cheese" },
+    { emoji: "🍗", label: "Chicken" },
+    { emoji: "🍚", label: "Rice" },
+    { emoji: "🥕", label: "Carrot" },
+    { emoji: "🍦", label: "Ice Cream" },
+    { emoji: "💧", label: "Water" },
+    { emoji: "🥪", label: "Sandwich" },
+  ],
+  social: [
+    { emoji: "😊", label: "I'm okay" },
+    { emoji: "🤝", label: "Play with me" },
+    { emoji: "👋", label: "Hi there!" },
+    { emoji: "❤️", label: "I like you" },
+    { emoji: "😄", label: "That's funny" },
+    { emoji: "😔", label: "I'm sorry" },
+    { emoji: "🎉", label: "Let's celebrate" },
+    { emoji: "🤫", label: "Too loud" },
+    { emoji: "💬", label: "Talk to me" },
+    { emoji: "🚶", label: "Come with me" },
+    { emoji: "🙅", label: "Not now" },
+    { emoji: "🌟", label: "Well done!" },
+  ],
+};
+
+const CATS = [
+  { id: "all", label: "⭐ All", emoji: "⭐" },
+  { id: "feelings", label: "😊 Feelings", emoji: "😊" },
+  { id: "needs", label: "🤲 Needs", emoji: "🤲" },
+  { id: "actions", label: "✋ Actions", emoji: "✋" },
+  { id: "people", label: "👨‍👩‍👧 People", emoji: "👨‍👩‍👧" },
+  { id: "places", label: "🏠 Places", emoji: "🏠" },
+  { id: "food", label: "🍕 Food", emoji: "🍕" },
+  { id: "social", label: "💬 Social", emoji: "💬" },
+];
+
+let sentence = [];
+let activeCategory = "all";
+
+// Build category buttons
+const catsEl = document.getElementById("categories");
+CATS.forEach(cat => {
+  const btn = document.createElement("button");
+  btn.className = "cat-btn" + (cat.id === "all" ? " active" : "");
+  btn.dataset.cat = cat.id;
+  btn.textContent = cat.label;
+  btn.onclick = () => setCategory(cat.id);
+  catsEl.appendChild(btn);
+});
+
+function setCategory(id) {
+  activeCategory = id;
+  document.querySelectorAll(".cat-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.cat === id);
+  });
+  renderCards();
+}
+
+function renderCards() {
+  const grid = document.getElementById("cards-grid");
+  grid.innerHTML = "";
+
+  let cards = [];
+  if (activeCategory === "all") {
+    Object.entries(DATA).forEach(([cat, items]) => {
+      items.forEach(item => cards.push({ ...item, cat }));
+    });
+  } else {
+    cards = (DATA[activeCategory] || []).map(item => ({ ...item, cat: activeCategory }));
+  }
+
+  if (cards.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="empty-emoji">🤔</span>No cards here yet!</div>`;
+    return;
+  }
+
+  cards.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.cat = item.cat;
+    card.style.animationDelay = `${i * 0.03}s`;
+    card.innerHTML = `
+      <div class="card-emoji">${item.emoji}</div>
+      <div class="card-label">${item.label}</div>
+    `;
+    card.onclick = () => addWord(item);
+    grid.appendChild(card);
+    // Animate in
+    card.style.opacity = "0";
+    card.style.transform = "scale(0.8) translateY(10px)";
+    requestAnimationFrame(() => {
+      card.style.transition = `all 0.25s cubic-bezier(0.34,1.56,0.64,1) ${i * 0.025}s`;
+      card.style.opacity = "1";
+      card.style.transform = "scale(1) translateY(0)";
+    });
+  });
+}
+
+function addWord(item) {
+  sentence.push(item);
+  updateSentenceBar();
+  // Speak the single word
+  if ('speechSynthesis' in window) {
+    const utt = new SpeechSynthesisUtterance(item.label);
+    utt.rate = 0.85;
+    utt.pitch = 1.2;
+    speechSynthesis.speak(utt);
+  }
+}
+
+function updateSentenceBar() {
+  const bar = document.getElementById("sentence-bar");
+  const ph = document.getElementById("placeholder");
+  if (ph) ph.remove();
+
+  // Remove old chips
+  bar.querySelectorAll(".word-chip").forEach(c => c.remove());
+
+  sentence.forEach((item, i) => {
+    const chip = document.createElement("div");
+    chip.className = "word-chip";
+    chip.innerHTML = `<span class="chip-emoji">${item.emoji}</span>${item.label}`;
+    chip.title = "Tap to remove";
+    chip.onclick = () => removeWord(i);
+    bar.appendChild(chip);
+  });
+
+  if (sentence.length === 0) {
+    const ph2 = document.createElement("span");
+    ph2.className = "sentence-placeholder";
+    ph2.id = "placeholder";
+    ph2.textContent = "Tap cards below to build your message…";
+    bar.appendChild(ph2);
+  }
+}
+
+function removeWord(index) {
+  sentence.splice(index, 1);
+  updateSentenceBar();
+}
+
+function clearSentence() {
+  sentence = [];
+  updateSentenceBar();
+}
+
+function speakSentence() {
+  if (sentence.length === 0) {
+    // Wiggle the sentence bar
+    const bar = document.getElementById("sentence-bar");
+    bar.style.animation = "shake 0.4s";
+    setTimeout(() => bar.style.animation = "", 400);
+    return;
+  }
+
+  const text = sentence.map(i => i.label).join(" ");
+  document.getElementById("speak-text").textContent =
+    sentence.map(i => i.emoji + " " + i.label).join("  ·  ");
+
+  document.getElementById("speak-overlay").classList.add("active");
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = 0.8;
+    utt.pitch = 1.1;
+    utt.volume = 1;
+    speechSynthesis.speak(utt);
+    utt.onend = () => {
+      setTimeout(closeSpeakOverlay, 600);
+    };
+  } else {
+    setTimeout(closeSpeakOverlay, 2500);
+  }
+}
+
+function closeSpeakOverlay() {
+  document.getElementById("speak-overlay").classList.remove("active");
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+// Shake animation
+const style = document.createElement("style");
+style.textContent = `
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+`;
+document.head.appendChild(style);
+
+// Init
+renderCards();
+</script>
+</body>
+</html>
